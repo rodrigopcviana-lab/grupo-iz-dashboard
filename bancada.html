@@ -126,6 +126,7 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
 .livro summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
 .livro summary::-webkit-details-marker{display:none}
 .livro img{width:44px;height:64px;object-fit:cover;border-radius:4px;flex-shrink:0;background:var(--sup2)}
+.capa-t{width:44px;height:64px;border-radius:4px;flex-shrink:0;background:var(--sup2);border:1px solid var(--linha);display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;font-family:var(--serif);font-size:8px;line-height:1.15;color:var(--tx2);overflow:hidden;word-break:break-word}
 .livro b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2}
 .livro small{display:block;color:var(--tx3);font-size:12.5px;margin-top:2px}
 .livro p{margin:10px 0 2px;font-size:14px;color:var(--tx2);line-height:1.5}
@@ -198,7 +199,7 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
 (function () {
   'use strict';
   var WORKER = 'https://contagem-bares.rodrigopcviana.workers.dev';
-  var VERSAO = '2026-12-01b3';
+  var VERSAO = '2026-12-01b4';
   // Quem entra (decisão do Rodrigo, 01/12/2026): chefe e coord, a régua da
   // Sessão Criativa. Gerente entra porque o token dele é coord. Abrir para
   // bartender depois é acrescentar o nível aqui (e na rota /api/bancada da B2).
@@ -616,7 +617,7 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
   // ---------------------------------------------------------------- acervo
   // Livros (01/12/2026, pedido do Rodrigo): os do caderno "Coquetelaria –
   // Livros de Criação" do NotebookLM. A lista sai do portal_gen.py
-  // (BIBLIO_LIVROS -> acervo_livros.json), a mesma da Bancada no computador.
+  // (ACERVO_LIVROS -> acervo_livros.json), a mesma da Bancada no computador.
   // Toque no livro abre o nosso resumo; nada do texto do livro.
   function carregaLivros() {
     return fetch('acervo_livros.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
@@ -628,8 +629,8 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
     carregaLivros().then(function (livros) {
       moldura('acervo', '<div class="cab"><h1>Acervo</h1><p>Os livros de criação que a gente já tem no NotebookLM. O resumo é nosso, não é texto do livro.</p></div>' +
         (livros.length ? '<div class="livros">' + livros.map(function (l) {
-          return '<details class="livro"><summary><img src="capas/' + esc(l.s) + '.webp" alt="Capa de ' + esc(l.t) + '" loading="lazy" decoding="async">' +
-            '<span><b>' + esc(l.t) + '</b><small>' + esc(l.a) + ' · ' + esc(l.ano) + '</small></span></summary><p>' + esc(l.r) + '</p></details>';
+          return '<details class="livro"><summary>' + (l.s ? '<img src="capas/' + esc(l.s) + '.webp" alt="Capa de ' + esc(l.t) + '" loading="lazy" decoding="async">' : '<span class="capa-t" aria-hidden="true">' + esc(l.t) + '</span>') +
+            '<span><b>' + esc(l.t) + '</b><small>' + esc(l.a) + (l.ano ? ' · ' + esc(l.ano) : '') + '</small></span></summary><p>' + esc(l.r) + '</p></details>';
         }).join('') + '</div>' : '<p class="vazio">Os livros não carregaram. Abra de novo com internet.</p>') +
         '<div class="blk breve"><span class="pill atencao">Em breve</span><p>Também vão entrar aqui a Constelação de Sabores, a bússola de leitura (o trecho do livro certo para cada ideia), o catálogo de copos, as competições e as fotos de captação.</p>' +
         '<a class="btn sec" href="constelacao.html">Abrir a Constelação de Sabores</a></div>');
