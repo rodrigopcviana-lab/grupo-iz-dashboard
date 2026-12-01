@@ -120,6 +120,15 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
 .breve .bv-ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--ambar-bg);color:var(--ambar-tx)}
 .breve ul{margin:0;padding-left:18px;color:var(--tx2);font-size:14.5px}
 .breve li{padding:2px 0}
+/* acervo: livros com capa; toque abre o resumo */
+.livros{display:flex;flex-direction:column;gap:8px}
+.livro{background:var(--sup);border:1px solid var(--linha);border-radius:16px;padding:10px 12px}
+.livro summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.livro summary::-webkit-details-marker{display:none}
+.livro img{width:44px;height:64px;object-fit:cover;border-radius:4px;flex-shrink:0;background:var(--sup2)}
+.livro b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2}
+.livro small{display:block;color:var(--tx3);font-size:12.5px;margin-top:2px}
+.livro p{margin:10px 0 2px;font-size:14px;color:var(--tx2);line-height:1.5}
 /* barra de baixo: 5 abas, a bola do Chat sobe no meio */
 .barra-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--sup);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
 @supports (backdrop-filter:blur(1px)){.barra-nav{background:color-mix(in srgb,var(--sup) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
@@ -189,7 +198,7 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
 (function () {
   'use strict';
   var WORKER = 'https://contagem-bares.rodrigopcviana.workers.dev';
-  var VERSAO = '2026-12-01b2';
+  var VERSAO = '2026-12-01b3';
   // Quem entra (decisão do Rodrigo, 01/12/2026): chefe e coord, a régua da
   // Sessão Criativa. Gerente entra porque o token dele é coord. Abrir para
   // bartender depois é acrescentar o nível aqui (e na rota /api/bancada da B2).
@@ -602,8 +611,30 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
     ideias: { t: 'Ideias', i: 'ideia', e: 'B2', d: 'A galeria das suas ideias, cada uma numa fase:', l: ['Faísca: só o nome, sem atrito', 'Bancada: em teste, com diário de versões e fotos', 'Assinatura: aprovada pela coordenação', 'Cardápio: entrou numa versão da carta'], h: 'sessao-criativa.html', b: 'Abrir a Sessão Criativa' },
     chat: { t: 'Chat de criação', i: 'chat', e: 'B3', d: 'Você dita, escreve ou fotografa a ideia e o chat devolve uma proposta:', l: ['o clássico de base', 'o CMV estimado, calculado no servidor', 'o copo do catálogo', 'o que falta nos insumos e nos preparos'], h: 'app.html#/chat', b: 'Abrir o chat do app da operação' },
     carta: { t: 'Carta', i: 'carta', e: 'B4', d: 'A carta da casa vista pelo Cérebro do Cardápio:', l: ['estrelas, cavalos de batalha, enigmas e peso morto', 'o que falta de raiz, perfil e destilado', 'as ideias em Assinatura que cobrem uma lacuna', 'comparar com a versão vigente'], h: 'cerebro-cardapio.html', b: 'Abrir o Cérebro do Cardápio' },
-    acervo: { t: 'Acervo', i: 'acervo', e: 'B5', d: 'Referência para criar:', l: ['a Constelação de Sabores', 'a bússola de leitura dos livros de criação', 'catálogo de copos, competições e fotos de captação'], h: 'constelacao.html', b: 'Abrir a Constelação de Sabores' }
   };
+
+  // ---------------------------------------------------------------- acervo
+  // Livros (01/12/2026, pedido do Rodrigo): os do caderno "Coquetelaria –
+  // Livros de Criação" do NotebookLM. A lista sai do portal_gen.py
+  // (BIBLIO_LIVROS -> acervo_livros.json), a mesma da Bancada no computador.
+  // Toque no livro abre o nosso resumo; nada do texto do livro.
+  function carregaLivros() {
+    return fetch('acervo_livros.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (l) { ls('bancada_livros', JSON.stringify(l)); return l; })
+      .catch(function () { try { return JSON.parse(ls('bancada_livros') || '[]'); } catch (e) { return []; } });
+  }
+  function telaAcervo() {
+    carregando('acervo');
+    carregaLivros().then(function (livros) {
+      moldura('acervo', '<div class="cab"><h1>Acervo</h1><p>Os livros de criação que a gente já tem no NotebookLM. O resumo é nosso, não é texto do livro.</p></div>' +
+        (livros.length ? '<div class="livros">' + livros.map(function (l) {
+          return '<details class="livro"><summary><img src="capas/' + esc(l.s) + '.webp" alt="Capa de ' + esc(l.t) + '" loading="lazy" decoding="async">' +
+            '<span><b>' + esc(l.t) + '</b><small>' + esc(l.a) + ' · ' + esc(l.ano) + '</small></span></summary><p>' + esc(l.r) + '</p></details>';
+        }).join('') + '</div>' : '<p class="vazio">Os livros não carregaram. Abra de novo com internet.</p>') +
+        '<div class="blk breve"><span class="pill atencao">Em breve</span><p>Também vão entrar aqui a Constelação de Sabores, a bússola de leitura (o trecho do livro certo para cada ideia), o catálogo de copos, as competições e as fotos de captação.</p>' +
+        '<a class="btn sec" href="constelacao.html">Abrir a Constelação de Sabores</a></div>');
+    });
+  }
   function telaBreve(qual) {
     var b = BREVE[qual];
     moldura(qual, '<div class="cab"><h1>' + esc(b.t) + '</h1></div>' +
@@ -620,6 +651,7 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
     if (partes[0] === 'ficha') return telaFicha(decodeURIComponent(partes[1] || ''));
     if (partes[0] === 'preparos') return telaPreparos();
     if (partes[0] === 'preparo') return telaPreparo(decodeURIComponent(partes[1] || ''), decodeURIComponent(partes[2] || ''));
+    if (partes[0] === 'acervo') return telaAcervo();
     if (BREVE[partes[0]]) return telaBreve(partes[0]);
     // B1: as Fichas são a única aba pronta, então abrem primeiro. Na B3 o
     // Chat passa a ser a porta de entrada (PLANO_BANCADA_IZ.md).

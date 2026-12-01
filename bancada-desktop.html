@@ -166,7 +166,7 @@
       if (vistos[k] || n >= 5) return;
       vistos[k] = 1; n++;
       var pag = location.pathname.split('/').pop() || 'index.html';
-      var corpo = JSON.stringify({ tipo: 'erro_js', build: '76851b261a45',
+      var corpo = JSON.stringify({ tipo: 'erro_js', build: '73d9e88e0118',
         ref: pag + ' ' + arq + ':' + (lin || 0) + ':' + (col || 0) + ' ' + msg });
       navigator.sendBeacon(URL_ERRO + '/api/evento', new Blob([corpo], { type: 'text/plain' }));
     } catch (e) {}
@@ -181,7 +181,7 @@
   });
 })();
 </script>
-<link rel="stylesheet" href="portal.css?v=76851b261a45">
+<link rel="stylesheet" href="portal.css?v=73d9e88e0118">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Painel do bar">
 </head>
 <body>
@@ -943,6 +943,14 @@ window.msgAcessoNegado = function (nomePagina) {
 .bd-breve p{margin:0;color:var(--text-2)}
 .bd-breve ul{margin:0;padding-left:18px;color:var(--text-2)}
 .bd-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--card-2);color:var(--text);text-decoration:none;font-weight:600;font-size:14px}
+.bd-livros{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+.bd-livro{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+.bd-livro summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.bd-livro summary::-webkit-details-marker{display:none}
+.bd-livro img{width:46px;height:68px;object-fit:cover;border-radius:4px;flex-shrink:0;background:var(--card-2)}
+.bd-livro b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2}
+.bd-livro small{display:block;color:var(--text-3);font-size:12.5px;margin-top:2px}
+.bd-livro p{margin:10px 0 2px;font-size:14px;color:var(--text-2);line-height:1.5}
 .bd-visor{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.92);cursor:zoom-out}
 .bd-visor.aberto{display:flex}
 .bd-visor img{max-width:100%;max-height:100%;object-fit:contain}
@@ -1035,7 +1043,8 @@ window.msgAcessoNegado = function (nomePagina) {
     return '<div class="' + cls + '">' + (r.foto ? '<img src="fotos/' + esc(r.foto) + '" alt="' + esc(r.n) + '" loading="lazy" decoding="async">' : '<div class="bd-sem">' + ic('copo', 26) + '<b>' + esc(ini) + '</b><small>sem foto</small></div>') + '</div>';
   }
 
-  var ABAS = [['ideias', 'Ideias', 'ideia', true], ['fichas', 'Fichas', 'fichas', false], ['chat', 'Chat', 'chat', true], ['carta', 'Carta', 'carta', true], ['acervo', 'Acervo', 'acervo', true]];
+  var ABAS = [['ideias', 'Ideias', 'ideia', true], ['fichas', 'Fichas', 'fichas', false], ['chat', 'Chat', 'chat', true], ['carta', 'Carta', 'carta', true], ['acervo', 'Acervo', 'acervo', false]];
+  var LIVROS = [{"s": "craft-degroff", "t": "The Craft of the Cocktail", "a": "Dale DeGroff", "ano": 2002, "r": "Um dos bartenders mais influentes do renascimento da coquetelaria nos anos 2000, com passagem marcante pelo Rainbow Room de Nova York. O livro reúne a base clássica de técnica e serviço que virou referência para toda uma geração de bares autorais."}, {"s": "flavor-bible", "t": "The Flavor Bible", "a": "Page & Dornenburg", "ano": 2008, "r": "Não é um livro de receitas, e sim um dicionário de combinações: qual ingrediente casa com qual. É a fonte por trás do Dicionário de Sabores usado na Constelação de Sabores do portal."}, {"s": "death-co", "t": "Death & Co", "a": "David Kaplan et al.", "ano": 2014, "r": "Manual de um dos bares que definiu a coquetelaria de bar moderno em Nova York, com fórmulas e proporções detalhadas de centenas de drinks autorais — referência de estrutura e organização de menu."}, {"s": "liquid-intelligence", "t": "Liquid Intelligence", "a": "Dave Arnold", "ano": 2014, "r": "A ciência por trás do copo: gelo, diluição, temperatura, clarificação, carbonatação. Dave Arnold (do bar Booker and Dax) trata o drink como problema de física e química aplicada."}, {"s": "pdt", "t": "The PDT Cocktail Book", "a": "Jim Meehan", "ano": 2011, "r": "Do lendário speakeasy nova-iorquino Please Don't Tell, escondido atrás de uma cabine telefônica. Compila mais de 300 receitas com a estética discreta e o rigor técnico que marcaram o bar."}, {"s": "punch", "t": "Punch", "a": "David Wondrich", "ano": 2010, "r": "História e prática das ponches — o ancestral direto do coquetel individual, servido em bares desde o século XVII. Wondrich é o historiador de referência da coquetelaria em língua inglesa."}, {"s": "smugglers-cove", "t": "Smuggler's Cove", "a": "Martin Cate", "ano": 2016, "r": "A bíblia da coquetelaria tiki: história, técnica de mistura de rum e a cultura por trás dos bares temáticos polinésios que popularizaram o gênero nos EUA."}, {"s": "dead-rabbit", "t": "Dead Rabbit Mixology & Mayhem", "a": "Muldoon & McGarry", "ano": 2018, "r": "Do bar irlandês-americano premiado várias vezes como o melhor do mundo. Traz o menu completo do Dead Rabbit em formato de graphic novel, com história da imigração irlandesa em Nova York entrelaçada às receitas."}, {"s": "cocktail-codex", "t": "Cocktail Codex", "a": "Alex Day et al.", "ano": 2018, "r": "Propõe que todo coquetel clássico deriva de 6 fórmulas-raiz (Old Fashioned, Martini, Daiquiri, Sidecar, Whisky Highball, Flip). É a base teórica da 'Estrutura do drink' usada no Lab de Drinks do portal."}, {"s": "meehans-manual", "t": "Meehan's Bartender Manual", "a": "Jim Meehan", "ano": 2017, "r": "Guia completo de operação de bar: da montagem do estoque ao atendimento, passando por gestão de equipe — cobre o lado de hospitalidade e gestão que a maioria dos livros de receita ignora."}, {"s": "imbibe", "t": "Imbibe!", "a": "David Wondrich", "ano": 2007, "r": "Biografia do bartender vitoriano Jerry Thomas e história dos clássicos americanos do século XIX — a origem documentada de boa parte do vocabulário da coquetelaria atual."}, {"s": "embury", "t": "The Fine Art of Mixing Drinks", "a": "David A. Embury", "ano": 1948, "r": "O clássico de 1948 que primeiro formalizou a lógica de base + modificador + acento por trás de um bom coquetel. Ainda hoje é citado como o texto fundador da teoria de proporções."}, {"s": "american-bar", "t": "American Bar", "a": "Charles Schumann", "ano": 1991, "r": "Referência alemã de bar clássico europeu, com forte ênfase em técnica de serviço, copos e a etiqueta do bartender tradicional — contraponto europeu aos livros de origem americana desta lista."}];
   function abas(atual) {
     return '<nav class="bd-abas" aria-label="Bancada">' + ABAS.map(function (a) {
       return '<a href="#/' + a[0] + '"' + (a[0] === atual ? ' aria-current="page"' : '') + '>' + ic(a[2], 18) + a[1] + (a[3] ? '<span class="bd-em">em breve</span>' : '') + '</a>';
@@ -1191,8 +1200,20 @@ window.msgAcessoNegado = function (nomePagina) {
     ideias: { t: 'Ideias', d: 'A galeria das suas ideias, cada uma numa fase:', l: ['Faísca: só o nome, sem atrito', 'Bancada: em teste, com diário de versões e fotos', 'Assinatura: aprovada pela coordenação', 'Cardápio: entrou numa versão da carta'], h: 'sessao-criativa.html', b: 'Abrir a Sessão Criativa' },
     chat: { t: 'Chat de criação', d: 'Você escreve ou fotografa a ideia e o chat devolve uma proposta:', l: ['o clássico de base', 'o CMV estimado, calculado no servidor', 'o copo do catálogo', 'o que falta nos insumos e nos preparos'], h: 'pergunte.html', b: 'Abrir o Pergunte' },
     carta: { t: 'Carta', d: 'A carta da casa vista pelo Cérebro do Cardápio:', l: ['estrelas, cavalos de batalha, enigmas e peso morto', 'o que falta de raiz, perfil e destilado', 'as ideias em Assinatura que cobrem uma lacuna', 'comparar com a versão vigente'], h: 'cerebro-cardapio.html', b: 'Abrir o Cérebro do Cardápio' },
-    acervo: { t: 'Acervo', d: 'Referência para criar:', l: ['a Constelação de Sabores', 'a bússola de leitura dos livros de criação', 'catálogo de copos, competições e fotos de captação'], h: 'laboratorio.html', b: 'Abrir o Laboratório' }
   };
+  // Acervo (01/12/2026, pedido do Rodrigo): os livros do caderno "Coquetelaria
+  // – Livros de Criação" do NotebookLM, com capa, autor, ano e o nosso resumo.
+  // O resto do Acervo (Constelação, bússola de leitura, copos) chega na B5.
+  function montaAcervo() {
+    vista = 'acervo';
+    corpo.innerHTML = abas('acervo') +
+      '<p class="bd-cont" style="max-width:760px">Os livros de criação que a gente já tem no NotebookLM, no caderno "Coquetelaria – Livros de Criação". É a base do Lab de Drinks e do Dicionário de Sabores. O resumo é nosso, não é texto do livro.</p>' +
+      '<div class="bd-livros">' + LIVROS.map(function (l) {
+        return '<details class="bd-livro"><summary><img src="capas/' + esc(l.s) + '.webp" alt="Capa de ' + esc(l.t) + '" loading="lazy" decoding="async">' +
+          '<span><b>' + esc(l.t) + '</b><small>' + esc(l.a) + ' · ' + esc(l.ano) + '</small></span></summary><p>' + esc(l.r) + '</p></details>';
+      }).join('') + '</div>' +
+      '<div class="bd-breve" style="margin-top:18px"><span class="bd-pill em">Em breve</span><p>No Acervo também vão entrar a Constelação de Sabores, a bússola de leitura (o trecho do livro certo para cada ideia), o catálogo de copos, as competições e as fotos de captação.</p><a class="bd-btn" href="laboratorio.html">Abrir o Laboratório</a></div>';
+  }
   function montaBreve(qual) {
     vista = qual;
     var b = BREVE[qual];
@@ -1204,6 +1225,7 @@ window.msgAcessoNegado = function (nomePagina) {
   // ------------------------------------------------ rota
   function rota() {
     var partes = location.hash.replace(/^#\/?/, '').split('/');
+    if (partes[0] === 'acervo') return montaAcervo();
     if (BREVE[partes[0]]) return montaBreve(partes[0]);
     if (partes[0] === 'preparos' || partes[0] === 'preparo') {
       var abrir = partes[0] === 'preparo' ? { casa: decodeURIComponent(partes[1] || ''), chave: decodeURIComponent(partes[2] || '') } : null;
@@ -2670,7 +2692,7 @@ if ('serviceWorker' in navigator) {
 </div>
 <script>
 (function () {
-  var BUILD = '76851b261a45';
+  var BUILD = '73d9e88e0118';
   var ALVO = 'versao.json';
   var MIN_ENTRE = 60000;      // não martelar a rede a cada troca de aba
   // Dispensar é ADIAR, nunca silenciar. Num app instalado (standalone),
