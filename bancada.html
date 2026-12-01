@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFFFFF" id="cor-tema">
+<title>Bancada IZ · Criação</title>
+<!-- Bancada IZ: app de criação de coquetéis no celular (PLANO_BANCADA_IZ.md, B1 em 01/12/2026).
+     Fonte: app_criacao/bancada.html no grupo-iz-portal-source, copiada à mão para o repo do site
+     (mesmo funil do app_piloto/app.html). Casca sem dado: as fichas vêm do cocktails.html público
+     (sem R$) e os preparos de GET /api/preparos sob token. Só chefe e coord. -->
+<script>
+try { if (window.top !== window.self && window.top.location.origin === location.origin) window.top.location.replace(location.href); } catch (e) {}
+try { var t = localStorage.getItem('app_iz_tema'); if (t === 'escuro' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('escuro'); } catch (e) {}
+try { if (document.documentElement.classList.contains('escuro')) document.querySelector('meta[name=theme-color]').content = '#16140F'; } catch (e) {}
+</script>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bancada IZ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500..700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Mesmas cores e fontes do app da operação (app.html): tema claro branco e preto, escuro carvão e latão. */
+:root{--bg:#FFFFFF;--sup:#F5F5F3;--sup2:#ECECE9;--linha:#E2E2DE;--tx:#111111;--tx2:#3D3D3A;--tx3:#6B6B66;--verde:#111111;--verde-bg:#ECECE9;--verde-tx:#111111;--on-verde:#FFFFFF;--terra:#B5482F;--terra-bg:#F3DCD2;--terra-tx:#7E2F1C;--ambar:#B7791F;--ambar-bg:#F6E7C8;--ambar-tx:#6B4A0E;--serif:'Fraunces',Georgia,serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+:root.escuro{--bg:#16140F;--sup:#211E18;--sup2:#2A2620;--linha:#3A342A;--tx:#EFE8DA;--tx2:#CFC6B4;--tx3:#A39A88;--verde:#C9A15A;--verde-bg:#3A3020;--verde-tx:#E6C88E;--on-verde:#16140F;--terra:#EE9C86;--terra-bg:#45261D;--terra-tx:#F6C1B2;--ambar:#E0B062;--ambar-bg:#3D3020;--ambar-tx:#F1D49B}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+svg{flex-shrink:0}
+.app{display:flex;min-height:100vh}
+.lado{display:none}
+main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom));max-width:100%}
+.topo{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px 8px;margin:0 -16px}
+.topo-l1{display:flex;align-items:center;gap:8px;min-height:42px}
+.marca-b{flex:1;min-width:0}
+.marca-b b{display:block;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+.marca-b small{display:block;font-size:12.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo .ics{display:flex;gap:6px;flex-shrink:0}
+.btn-ic{width:40px;height:40px;border-radius:20px;background:var(--sup);border:1px solid var(--linha);display:flex;align-items:center;justify-content:center;color:var(--tx);text-decoration:none}
+.btn-ic:active{background:var(--sup2)}
+#conteudo{display:flex;flex-direction:column;gap:14px;max-width:820px;margin:0 auto;padding-top:6px}
+.cab h1{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.1;margin:6px 0 2px}
+.cab p{margin:0;color:var(--tx2);font-size:14px}
+.blk{background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:16px}
+.blk h2{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);margin:0 0 8px}
+.blk p{margin:0}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--linha);width:100%;text-align:left;text-decoration:none}
+.blk h2+.linha,.blk .linha:first-child{border-top:0}
+.linha .t{flex:1;min-width:0}
+.linha .t small{display:block;color:var(--tx3);font-size:13px}
+.linha .v{color:var(--tx2);font-size:14px;white-space:nowrap;text-align:right}
+.linha .v small{display:block;color:var(--tx3);font-size:12px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--sup2);color:var(--tx)}
+.ok{background:var(--verde-bg);color:var(--verde-tx)}.atencao{background:var(--ambar-bg);color:var(--ambar-tx)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--linha);background:var(--sup);color:var(--tx2)}
+.chip[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+/* Drinks | Preparos: duas metades iguais no alto da aba Fichas */
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--sup2)}
+.seg a{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;color:var(--tx3)}
+.seg a[aria-current=page]{background:var(--bg);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--verde);color:var(--on-verde);text-decoration:none;font-weight:600;font-size:14px}
+.btn.sec{background:var(--sup2);color:var(--tx)}
+.bts{display:flex;flex-wrap:wrap;gap:8px}
+.vazio{color:var(--tx3);text-align:center;padding:24px 8px}
+.nota{font-size:12.5px;color:var(--tx3);margin:8px 0 0}
+.esq{height:72px;border-radius:18px;background:var(--sup2);animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.5}}
+.busca-linha{display:flex;align-items:center;gap:8px;background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:0 12px;color:var(--tx3)}
+.busca-linha input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--tx);padding:12px 0;outline:none}
+/* fichas: a mesma grade e a mesma ficha do app da operação */
+.f-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:600px){.f-grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.f-grade{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.f-card{display:flex;flex-direction:column;text-decoration:none;border-radius:18px;overflow:hidden;background:var(--sup);border:1px solid var(--linha);transition:transform .1s}
+.f-card:active{transform:scale(.98)}
+.f-foto{position:relative;aspect-ratio:1/1;background:var(--sup2);overflow:hidden}
+.f-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.f-sem{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--tx3);background:radial-gradient(circle at 30% 20%,var(--sup) 0,var(--sup2) 70%)}
+.f-sem b{font-family:var(--serif);font-weight:600;font-size:30px;color:var(--tx2);letter-spacing:.02em}
+.f-sem small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.f-txt{padding:10px 12px 12px}
+.f-txt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:14.5px;line-height:1.25}
+.f-txt small{display:block;margin-top:3px;color:var(--tx3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-cont{font-size:13px;color:var(--tx3);margin:-4px 2px 0}
+.fd-volta{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--tx2);text-decoration:none;padding:4px 0;align-self:flex-start}
+.fd-hero{position:relative;border-radius:22px;overflow:hidden;background:var(--sup2)}
+.fd-hero img{width:100%;height:auto;max-height:60vh;object-fit:contain;display:block;cursor:zoom-in}
+.fd-hero .f-sem b{font-size:46px}
+.fd-hero:has(.f-sem){aspect-ratio:16/8}
+.fd-visor{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.94);cursor:zoom-out}
+.fd-visor.aberto{display:flex}
+.fd-visor img{max-width:100%;max-height:100%;object-fit:contain}
+.fd-nome{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.1;margin:16px 0 8px;letter-spacing:-.01em}
+.fd-tags{display:flex;flex-wrap:wrap;gap:6px}
+.fd-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fd-info div{background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;min-width:0}
+.fd-info small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}
+.fd-info span{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.fd-ing{list-style:none;margin:0;padding:0}
+.fd-ing li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--linha);font-size:15px}
+.fd-ing li:first-child{border-top:0}
+.fd-ing .q{font-weight:700;font-variant-numeric:tabular-nums;color:var(--verde-tx);text-align:right}
+.fd-sabor{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--tx3)}
+.fd-sabor .br{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ambar-bg),var(--terra-bg));position:relative}
+.fd-sabor .br i{position:absolute;top:50%;width:16px;height:16px;border-radius:8px;background:var(--tx);border:3px solid var(--bg);transform:translate(-50%,-50%)}
+.pr-ic{width:36px;height:36px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--ambar-bg);color:var(--ambar-tx)}
+.pr-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pr-num div{background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:10px 12px}
+.pr-num small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.pr-num b{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.15}
+.pr-num b span{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--tx3);margin-left:3px}
+/* em breve: as abas que chegam nas próximas etapas */
+.breve{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.breve .bv-ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--ambar-bg);color:var(--ambar-tx)}
+.breve ul{margin:0;padding-left:18px;color:var(--tx2);font-size:14.5px}
+.breve li{padding:2px 0}
+/* barra de baixo: 5 abas, a bola do Chat sobe no meio */
+.barra-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--sup);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
+@supports (backdrop-filter:blur(1px)){.barra-nav{background:color-mix(in srgb,var(--sup) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+.barra-nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:64px;padding-bottom:10px;font-size:11px;font-weight:500;letter-spacing:.01em;color:var(--tx3);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.barra-nav a svg{width:24px;height:24px}
+.barra-nav a.on{color:var(--tx);font-weight:600}
+.barra-nav a.on::before{content:'';position:absolute;top:0;left:50%;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--verde);transform:translateX(-50%)}
+.barra-nav a.centro .bola{position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:56px;height:56px;border-radius:28px;background:var(--verde);color:var(--on-verde);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);border:4px solid var(--bg);transition:transform .12s}
+.barra-nav a.centro .bola svg{width:26px;height:26px}
+.barra-nav a.centro:active .bola{transform:translateX(-50%) scale(.94)}
+.barra-nav a.centro::before{display:none}
+/* folha da conta */
+.folha-fundo{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.folha{width:100%;max-width:480px;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:sobeF .22s ease-out}
+@media (min-width:600px){.folha-fundo{align-items:center}.folha{border-radius:24px}}
+@keyframes sobeF{from{transform:translateY(40px);opacity:.4}}
+.folha .pega{width:40px;height:5px;border-radius:3px;background:var(--linha);align-self:center}
+.folha .quem{display:flex;align-items:center;gap:12px;padding:4px 0 6px}
+.folha .av{width:46px;height:46px;border-radius:23px;background:var(--verde);color:var(--on-verde);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:20px;flex-shrink:0}
+.folha .quem b{display:block;font-size:16px}
+.folha .quem small{color:var(--tx3);font-size:13px}
+.folha .op{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--sup);border:1px solid var(--linha);text-decoration:none;text-align:left;width:100%;font-weight:600;font-size:15px}
+.folha .op small{display:block;font-weight:400;font-size:12.5px;color:var(--tx3)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center;z-index:40}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* entrada e acesso recusado */
+.login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto}
+.login .lg-marca{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ambar-tx);margin-bottom:6px}
+.login h1{font-family:var(--serif);font-weight:600;font-size:34px;margin:0 0 6px;line-height:1.1}
+.login>p{margin:0 0 28px;color:var(--tx3)}
+.lg-campo{display:flex;align-items:center;border:1px solid var(--linha);background:var(--sup);border-radius:14px;padding:0 4px 0 16px}
+.lg-campo:focus-within{border-color:var(--verde)}
+.lg-campo input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;color:var(--tx);padding:15px 0;outline:none}
+.lg-olho{width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--tx3);border-radius:10px}
+.lg-entrar{width:100%;margin-top:6px;padding:15px;border-radius:14px;background:var(--verde);color:var(--on-verde);font-weight:600;font-size:16px;text-align:center;text-decoration:none;display:block}
+.lg-entrar.sec{background:var(--sup2);color:var(--tx)}
+.lg-entrar:disabled{opacity:.6}
+.lg-erro{min-height:22px;margin:8px 2px;font-size:14px;color:var(--terra-tx)}
+.lg-pe{margin-top:24px;text-align:center;font-size:14px;color:var(--tx3)}
+.recusa .rc-ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--terra-bg);color:var(--terra-tx);margin-bottom:16px}
+.recusa .bts{flex-direction:column;gap:8px}
+@media (min-width:900px){
+  .lado{display:flex;flex-direction:column;gap:4px;width:240px;flex-shrink:0;background:var(--sup);border-right:1px solid var(--linha);padding:22px 12px;position:sticky;top:0;height:100vh}
+  .lado .marca{font-family:var(--serif);font-weight:600;font-size:22px;padding:0 10px 14px}
+  .lado .marca small{display:block;font-size:12px;font-weight:500;color:var(--tx3);margin-top:2px;font-family:var(--sans)}
+  .lado a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;color:var(--tx2);font-size:15px;text-decoration:none}
+  .lado a.on{background:var(--verde-bg);color:var(--verde-tx);font-weight:600}
+  main{padding:0 36px 40px}
+  .topo{margin:0 -36px;padding-left:36px;padding-right:36px}
+  .barra-nav{display:none}
+  .toast{bottom:40px}
+}
+@media (prefers-reduced-motion:reduce){.esq{animation:none}.folha{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lado" id="lado"></aside>
+  <main id="main">
+    <header class="topo" id="topo"></header>
+    <div id="conteudo"><div class="esq"></div><div class="esq"></div><div class="esq"></div></div>
+  </main>
+</div>
+<nav class="barra-nav" id="barra-nav" aria-label="Navegação"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var WORKER = 'https://contagem-bares.rodrigopcviana.workers.dev';
+  var VERSAO = '2026-12-01b1';
+  // Quem entra (decisão do Rodrigo, 01/12/2026): chefe e coord, a régua da
+  // Sessão Criativa. Gerente entra porque o token dele é coord. Abrir para
+  // bartender depois é acrescentar o nível aqui (e na rota /api/bancada da B2).
+  var NIVEIS_BANCADA = ['chefe', 'coord'];
+
+  // ---------------------------------------------------------------- ícones (traço do _ic() do portal)
+  var P = {
+    chat: '<path d="M4 5h16v11H8l-4 4z"/>',
+    fichas: '<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/>',
+    ideia: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    carta: '<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h4"/><path d="M12 3v1"/>',
+    acervo: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/>',
+    preparo: '<path d="M9 3h6M10 3v5l-4 9a2.5 2.5 0 0 0 2.3 3.5h7.4A2.5 2.5 0 0 0 18 17l-4-9V3"/><path d="M7.5 14h9"/>',
+    busca: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+    voltar: '<path d="M15 5l-7 7 7 7"/>',
+    copo: '<path d="M6 3h12l-2 18H8z"/>',
+    lua: '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+    conta: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    celular: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    computador: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    trocar: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    seta: '<path d="M9 5l7 7-7 7"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  };
+  function ic(n, t) { t = t || 22; return '<svg width="' + t + '" height="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
+
+  // ---------------------------------------------------------------- base
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sem(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function num(n, casas) { return n == null ? '—' : Number(n).toLocaleString('pt-BR', { maximumFractionDigits: casas == null ? 0 : casas }); }
+  var toastT = null;
+  function aviso(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 3400); }
+  function sessao() {
+    try {
+      var s = JSON.parse(localStorage.getItem('portal_sessao') || 'null');
+      if (!s || !s.token || !s.exp || Date.now() > s.exp) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function poeCorTema() {
+    var m = document.getElementById('cor-tema');
+    if (m) m.content = document.documentElement.classList.contains('escuro') ? '#16140F' : '#FFFFFF';
+  }
+  // Casas: o índice das fichas grafa o Grá "gra"; o contagem-bares e os preparos, "gra-bistro".
+  var NOMES = { iz: 'IZ', '1929': '1929', gra: 'Grá', 'gra-bistro': 'Grá', famu: 'FAMU', enttres: 'Enttres', fulles: 'Fulles', nip: 'NIP' };
+  function casaIdx(c) { return c === 'gra-bistro' ? 'gra' : (c || ''); }
+  function casaPrep(c) { return c === 'gra' ? 'gra-bistro' : (c || ''); }
+  function nomeCasa(c) { return NOMES[c] || c; }
+
+  var S = sessao();
+  if (!S) { telaLogin(''); return; }
+  if (NIVEIS_BANCADA.indexOf(S.nivel) < 0) { telaRecusa(); return; }
+
+  // ---------------------------------------------------------------- entrada
+  // Mesmo login do portal e do app (POST /api/nivel) e mesma sessão
+  // (portal_sessao): quem já entrou no app não digita a senha de novo.
+  function telaLogin(msg) {
+    var OLHO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var OLHO_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+    document.body.innerHTML =
+      '<form class="login" id="lg">' +
+        '<div class="lg-marca">Grupo IZ · criação</div><h1>Bancada IZ</h1><p>Ideias, fichas e carta no celular. Entre com a sua senha.</p>' +
+        '<div class="lg-campo"><input id="lg-senha" type="password" name="password" autocomplete="current-password" placeholder="Sua senha" aria-label="Senha" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+        '<button type="button" class="lg-olho" id="lg-olho" aria-label="Mostrar senha" aria-pressed="false">' + OLHO + '</button></div>' +
+        '<div class="lg-erro" id="lg-erro" role="alert">' + esc(msg || '') + '</div>' +
+        '<button class="lg-entrar" id="lg-ir" type="submit">Entrar</button>' +
+        '<div class="lg-pe">Para chefes de bar e coordenação. <a href="app.html">Abrir o app da operação</a></div>' +
+      '</form>';
+    var inp = document.getElementById('lg-senha'), olho = document.getElementById('lg-olho');
+    var erro = document.getElementById('lg-erro'), ir = document.getElementById('lg-ir');
+    inp.focus();
+    olho.addEventListener('click', function () {
+      var ver = inp.type === 'password';
+      inp.type = ver ? 'text' : 'password';
+      olho.innerHTML = ver ? OLHO_X : OLHO;
+      olho.setAttribute('aria-pressed', String(ver));
+      olho.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha');
+      inp.focus();
+    });
+    function falha(m) { erro.textContent = m; ir.disabled = false; ir.textContent = 'Entrar'; inp.focus(); inp.select(); }
+    document.getElementById('lg').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var senha = inp.value.trim();
+      if (!senha) { falha('Digite a sua senha.'); return; }
+      ir.disabled = true; ir.textContent = 'Entrando…'; erro.textContent = '';
+      var dev = ls('portal_device');
+      if (!dev) { dev = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); ls('portal_device', dev); }
+      fetch(WORKER + '/api/nivel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ senha: senha, device: dev, pg: location.pathname }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+        .then(function (x) {
+          var d = x.d || {};
+          if (x.s === 200 && d.token && d.nivel !== 'parceiro') {
+            ls('portal_sessao', JSON.stringify({ nivel: d.nivel, token: d.token, exp: d.exp, casa: d.casa || null, pessoa: d.pessoa || null }));
+            location.reload();
+            return;
+          }
+          if (x.s === 200) { location.href = 'index.html#nivel'; return; }
+          falha(x.s === 401 ? 'Senha não confere.' : x.s === 429 ? 'Muitas tentativas. Espere um minuto.' : 'Não deu para entrar agora. Tente de novo.');
+        }, function () { falha('Sem internet agora. Tente de novo quando tiver sinal.'); });
+    });
+  }
+
+  // Equipe, bartender e os níveis laterais param aqui. A sessão continua
+  // valendo no app e no portal; "Entrar com outra senha" é a troca de acesso.
+  function telaRecusa() {
+    document.body.innerHTML =
+      '<div class="login recusa"><div class="rc-ic">' + ic('cadeado', 28) + '</div>' +
+        '<div class="lg-marca">Bancada IZ</div><h1>Seu acesso não abre a Bancada</h1>' +
+        '<p>A Bancada de criação é para chefes de bar e coordenação. O app da operação continua aberto para você.</p>' +
+        '<div class="bts"><a class="lg-entrar" href="app.html">Abrir o app da operação</a>' +
+        '<button type="button" class="lg-entrar sec" id="rc-troca">Entrar com outra senha</button></div></div>';
+    document.getElementById('rc-troca').onclick = function () { ls('portal_sessao', null); telaLogin(''); };
+  }
+
+  // ---------------------------------------------------------------- perfil
+  // Confere o token no Worker pela rota do app (GET /api/app-iz, só token).
+  // Sem internet, segue com o que a sessão guardada diz.
+  var PERFIL = null;
+  function perfilLocal() {
+    var fixa = !!(S.casa && S.casa !== '*');
+    return { nivel: S.nivel, pessoa: S.pessoa || null, casa: fixa ? S.casa : null, casa_fixa: fixa, offline: true };
+  }
+  function carregaPerfil() {
+    return fetch(WORKER + '/api/app-iz', { headers: { 'X-Token': S.token }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { var e = new Error('sessão'); e.status = 401; throw e; }
+        if (!r.ok) return perfilLocal();
+        return r.json();
+      }, function () { return perfilLocal(); });
+  }
+
+  var casaEscolhida = ls('bancada_casa') || '';
+  function casaAtual() { return PERFIL && PERFIL.casa_fixa ? casaIdx(PERFIL.casa) : casaEscolhida; }
+
+  // ---------------------------------------------------------------- moldura
+  var ABAS = [['#/ideias', 'Ideias', 'ideia', 'ideias'], ['#/fichas', 'Fichas', 'fichas', 'fichas'], ['#/chat', 'Chat', 'chat', 'chat'], ['#/carta', 'Carta', 'carta', 'carta'], ['#/acervo', 'Acervo', 'acervo', 'acervo']];
+  function abaDe(tela) { return tela === 'ficha' || tela === 'preparos' || tela === 'preparo' ? 'fichas' : tela; }
+  function desenhaNav(tela) {
+    var atual = abaDe(tela);
+    document.getElementById('barra-nav').innerHTML = ABAS.map(function (a) {
+      var on = a[3] === atual;
+      if (a[3] === 'chat') return '<a href="' + a[0] + '" class="centro' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="bola">' + ic('chat', 24) + '</span>' + a[1] + '</a>';
+      return '<a href="' + a[0] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + ic(a[2]) + a[1] + '</a>';
+    }).join('');
+    document.getElementById('lado').innerHTML = '<div class="marca">Bancada IZ<small>Grupo IZ · criação</small></div>' +
+      ABAS.map(function (a) { var on = a[3] === atual; return '<a href="' + a[0] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + ic(a[2], 20) + a[1] + '</a>'; }).join('') +
+      '<a href="app.html">' + ic('celular', 20) + 'App da operação</a>';
+  }
+  function desenhaTopo() {
+    var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+    var casa = PERFIL.casa_fixa ? nomeCasa(PERFIL.casa) : (casaAtual() ? nomeCasa(casaAtual()) : 'Todas as casas');
+    document.getElementById('topo').innerHTML =
+      '<div class="topo-l1"><div class="marca-b"><b>Bancada</b><small>' + esc(casa + ' · ' + hoje) + (PERFIL.offline ? ' · sem internet' : '') + '</small></div>' +
+      '<div class="ics"><button class="btn-ic" id="bt-tema" aria-label="Trocar claro e escuro" title="Tema">' + ic(document.documentElement.classList.contains('escuro') ? 'sol' : 'lua', 20) + '</button>' +
+      '<a class="btn-ic" href="app.html" aria-label="Voltar ao app da operação" title="App da operação">' + ic('celular', 20) + '</a>' +
+      '<button class="btn-ic" id="bt-conta" aria-label="Conta" title="Conta">' + ic('conta', 20) + '</button></div></div>';
+    document.getElementById('bt-tema').onclick = function () {
+      var on = document.documentElement.classList.toggle('escuro');
+      ls('app_iz_tema', on ? 'escuro' : 'claro');
+      poeCorTema(); desenhaTopo();
+    };
+    document.getElementById('bt-conta').onclick = abreConta;
+  }
+  function abreConta() {
+    var niveis = { chefe: 'Chefe de bar', coord: 'Coordenação' };
+    var nome = PERFIL.pessoa || 'Acesso compartilhado';
+    var f = document.createElement('div');
+    f.className = 'folha-fundo';
+    f.innerHTML = '<div class="folha" role="dialog" aria-modal="true" aria-label="Conta"><div class="pega"></div>' +
+      '<div class="quem"><span class="av">' + esc(nome.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nome) + '</b><small>' + esc(niveis[PERFIL.nivel] || PERFIL.nivel) + (PERFIL.casa_fixa ? ' · ' + esc(nomeCasa(PERFIL.casa)) : '') + '</small></span></div>' +
+      '<a class="op" href="app.html">' + ic('celular', 20) + '<span>App da operação<small>Chat do dia, controle, turno e ranking</small></span></a>' +
+      '<a class="op" href="index.html">' + ic('computador', 20) + '<span>Versão para computador<small>O portal completo, com o mesmo acesso</small></span></a>' +
+      '<button type="button" class="op" id="ct-troca">' + ic('trocar', 20) + '<span>Entrar com outra senha<small>Sai deste acesso no celular</small></span></button>' +
+      '<p class="nota" style="text-align:center">Bancada IZ · versão ' + esc(VERSAO) + '</p></div>';
+    document.body.appendChild(f);
+    function fecha() { f.remove(); document.removeEventListener('keydown', esc1); }
+    function esc1(e) { if (e.key === 'Escape') fecha(); }
+    document.addEventListener('keydown', esc1);
+    f.addEventListener('click', function (e) { if (e.target === f) fecha(); });
+    f.querySelector('#ct-troca').onclick = function () { ls('portal_sessao', null); location.reload(); };
+  }
+  function moldura(tela, html) {
+    document.body.dataset.tela = tela;
+    desenhaNav(tela);
+    var c = document.getElementById('conteudo');
+    c.innerHTML = html;
+    return c;
+  }
+  function carregando(tela) { moldura(tela, '<div class="esq"></div><div class="esq"></div><div class="esq"></div>'); }
+
+  // ---------------------------------------------------------------- fichas
+  // As mesmas fichas do app da operação: o FICHAS que a página pública
+  // cocktails.html carrega (mesma origem, sem R$), guardado no aparelho com a
+  // mesma chave do app, então quem usa os dois baixa uma vez só.
+  var RECEITAS = null;
+  function extraiObjeto(t, marca) {
+    var i = t.indexOf(marca); if (i < 0) return null;
+    i = t.indexOf('{', i); var n = 0, str = false, q = '', fim = -1;
+    for (var j = i; j < t.length; j++) {
+      var ch = t.charAt(j);
+      if (str) { if (ch === '\\') j++; else if (ch === q) str = false; continue; }
+      if (ch === '"' || ch === "'") { str = true; q = ch; } else if (ch === '{') n++; else if (ch === '}') { n--; if (!n) { fim = j; break; } }
+    }
+    return fim > 0 ? JSON.parse(t.slice(i, fim + 1)) : null;
+  }
+  function slugDe(s) { return sem(s).replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function carregaReceitas() {
+    if (RECEITAS) return Promise.resolve(RECEITAS);
+    function monta(d) {
+      RECEITAS = Object.keys(d.f || {}).map(function (id) {
+        var r = d.f[id];
+        return { id: id, s: (d.s || {})[id] || slugDe(r.n), n: r.n, cs: r.cs || [], cat: r.cat || '', t: r.t || '', copo: r.copo || '', ing: r.ing || [], prep: r.prep || '', guarn: r.guarn || '', extra: r.extra || [], sab: r.sab, foto: r.foto || null, k: sem(r.n) };
+      });
+      return RECEITAS;
+    }
+    var rede = fetch('cocktails.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
+      var f = extraiObjeto(t, 'var FICHAS = '); if (!f) throw new Error();
+      var s = {}; t.replace(/data-fid="(f\d+)"[^>]*?data-slug="([^"]*)"/g, function (_, id, sl) { if (sl) s[id] = sl; return _; });
+      var d = { f: f, s: s };
+      ls('app_iz_receitas', JSON.stringify(d));
+      return d;
+    });
+    var guardada = null; try { guardada = JSON.parse(ls('app_iz_receitas') || 'null'); } catch (e) {}
+    if (guardada) { rede.catch(function () {}); return Promise.resolve(monta(guardada)); }
+    return rede.then(monta, function () { RECEITAS = null; return []; });
+  }
+  function fotoHtml(r, cls) {
+    var ini = r.n.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join('').toUpperCase();
+    return '<div class="' + cls + '">' + (r.foto ? '<img src="fotos/' + esc(r.foto) + '" alt="' + esc(r.n) + '" loading="lazy" decoding="async">' : '<div class="f-sem">' + ic('copo', 26) + '<b>' + esc(ini) + '</b><small>sem foto</small></div>') + '</div>';
+  }
+  function seg(atual) {
+    return '<nav class="seg" aria-label="Fichas"><a href="#/fichas"' + (atual === 'fichas' ? ' aria-current="page"' : '') + '>' + ic('fichas', 18) + 'Drinks</a>' +
+      '<a href="#/preparos"' + (atual === 'preparos' ? ' aria-current="page"' : '') + '>' + ic('preparo', 18) + 'Preparos</a></nav>';
+  }
+  var filtro = { casa: null, q: '', cat: '' };
+  function telaFichas() {
+    carregando('fichas');
+    carregaReceitas().then(function (lista) {
+      if (!lista.length) { moldura('fichas', seg('fichas') + '<p class="vazio">As fichas não carregaram. Abra a <a href="cocktails.html">página de fichas</a>.</p>'); return; }
+      if (filtro.casa === null) filtro.casa = casaAtual();
+      var casas = ['iz', '1929', 'gra', 'famu', 'enttres', 'fulles', 'nip'].filter(function (c) { return lista.some(function (f) { return f.cs.indexOf(c) >= 0; }); });
+      var ORD = ['Autorais', 'Clássicos', 'Mocktails', 'Sucos', 'Cafés', 'Produções'];
+      var cats = Array.from(new Set(lista.map(function (f) { return f.cat; }).filter(Boolean))).sort(function (a, b) { var x = ORD.indexOf(a), y = ORD.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b); });
+      var c = moldura('fichas', seg('fichas') +
+        '<div class="busca-linha">' + ic('busca', 18) + '<input id="f-q" type="search" placeholder="Buscar drink ou ingrediente…" value="' + esc(filtro.q) + '" autocomplete="off"></div>' +
+        '<div class="chips"><button class="chip" data-c="" aria-pressed="' + (!filtro.casa) + '">Todas as casas</button>' + casas.map(function (k) { return '<button class="chip" data-c="' + k + '" aria-pressed="' + (filtro.casa === k) + '">' + esc(nomeCasa(k)) + '</button>'; }).join('') + '</div>' +
+        '<div class="chips"><button class="chip" data-t="" aria-pressed="' + (!filtro.cat) + '">Tudo</button>' + cats.map(function (k) { return '<button class="chip" data-t="' + esc(k) + '" aria-pressed="' + (filtro.cat === k) + '">' + esc(k) + '</button>'; }).join('') + '</div>' +
+        '<p class="f-cont" id="f-cont"></p><div class="f-grade" id="f-lista"></div>');
+      var alvo = c.querySelector('#f-lista'), q = c.querySelector('#f-q'), cont = c.querySelector('#f-cont');
+      function pinta() {
+        var w = sem(filtro.q.trim()).split(/\s+/).filter(Boolean);
+        var l = lista.filter(function (f) {
+          if (filtro.casa && f.cs.indexOf(filtro.casa) < 0) return false;
+          if (filtro.cat && f.cat !== filtro.cat) return false;
+          var tx = f.k + ' ' + sem(f.ing.join(' '));
+          return w.every(function (x) { return tx.indexOf(x) >= 0; });
+        }).sort(function (a, b) { return (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || a.n.localeCompare(b.n, 'pt-BR'); });
+        cont.textContent = l.length + (l.length === 1 ? ' ficha' : ' fichas');
+        alvo.innerHTML = l.length ? l.map(function (f) {
+          return '<a class="f-card" href="#/ficha/' + esc(f.id) + '">' + fotoHtml(f, 'f-foto') + '<div class="f-txt"><b>' + esc(f.n) + '</b><small>' + esc([f.cat, filtro.casa ? '' : f.cs.map(nomeCasa).join(' · ')].filter(Boolean).join(' · ')) + '</small></div></a>';
+        }).join('') : '<p class="vazio" style="grid-column:1/-1">Nenhuma ficha com esse filtro.</p>';
+      }
+      pinta();
+      q.addEventListener('input', function () { filtro.q = q.value; pinta(); });
+      c.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { filtro.casa = b.dataset.c; c.querySelectorAll('[data-c]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); pinta(); }; });
+      c.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { filtro.cat = b.dataset.t; c.querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); pinta(); }; });
+    });
+  }
+  function telaFicha(chave) {
+    carregando('ficha');
+    Promise.all([carregaReceitas(), carregaPreparos().catch(function () { return null; })]).then(function (x) {
+      var lista = x[0], prep = x[1];
+      var casa = casaAtual();
+      var achadas = lista.filter(function (r) { return r.id === chave || r.s === chave; });
+      var r = achadas.filter(function (f) { return f.cs.indexOf(casa) >= 0; })[0] || achadas[0];
+      if (!r) { moldura('ficha', '<a class="fd-volta" href="#/fichas">' + ic('voltar', 18) + 'Fichas</a><p class="vazio">Não achei esta ficha. <a href="cocktails.html">Abrir a página de fichas</a></p>'); return; }
+      var ingHtml = r.ing.map(function (i) {
+        var m = /^((?:completar\s+)?[\d.,/]+\s*(?:ml|g|kg|l|un|und|unid\.?|dash(?:es)?|gotas?|fatias?|folhas?|rodelas?|col(?:her)?\.?|cl|oz|x)?)\s+(.+)$/i.exec(i);
+        return '<li><span class="q">' + esc(m ? m[1] : '') + '</span><span>' + esc(m ? m[2] : i) + '</span></li>';
+      }).join('');
+      var info = [['Técnica', r.t], ['Copo', r.copo], ['Preparo', r.prep]].filter(function (y) { return y[1]; });
+      var html = '<a class="fd-volta" href="#/fichas">' + ic('voltar', 18) + 'Fichas</a>' +
+        fotoHtml(r, 'fd-hero') +
+        '<div><h1 class="fd-nome">' + esc(r.n) + '</h1><div class="fd-tags">' + (r.cat ? '<span class="pill">' + esc(r.cat) + '</span>' : '') + r.cs.map(function (k) { return '<span class="pill ok">' + esc(nomeCasa(k)) + '</span>'; }).join('') + '</div></div>' +
+        (info.length ? '<div class="fd-info">' + info.map(function (y) { return '<div><small>' + y[0] + '</small><span>' + esc(y[1]) + '</span></div>'; }).join('') + '</div>' : '') +
+        '<div class="blk"><h2>Ingredientes</h2><ul class="fd-ing">' + (ingHtml || '<li><span></span><span>Sem ingredientes na ficha.</span></li>') + '</ul></div>' +
+        preparosDaFicha(r, prep) +
+        (r.guarn ? '<div class="blk"><h2>Guarnição</h2><p>' + esc(r.guarn) + '</p></div>' : '') +
+        (r.extra.length ? '<div class="blk"><h2>Observações</h2><p>' + r.extra.map(esc).join('<br>') + '</p></div>' : '') +
+        (r.sab != null ? '<div class="blk"><h2>Perfil de sabor</h2><div class="fd-sabor"><span>Doce</span><div class="br"><i style="left:' + Math.max(4, Math.min(96, Number(r.sab) || 0)) + '%"></i></div><span>Amargo</span></div><p class="nota">Estimativa pelos ingredientes, não é medição.</p></div>' : '') +
+        '<div class="bts" style="justify-content:center"><a class="btn sec" href="cocktails.html#r-' + esc(r.s) + '">Abrir no portal</a></div>';
+      moldura('ficha', html);
+    });
+  }
+
+  // ---------------------------------------------------------------- preparos
+  // GET /api/preparos (KV preparos:v1, o mesmo do portal): ml de cada preparo
+  // por semana, pelas vendas e pelas fichas. O Worker decide a casa pelo
+  // token: chefe recebe só a dele; coord, todas. Sem R$ neste payload.
+  var PREP = null;
+  function carregaPreparos() {
+    if (PREP) return Promise.resolve(PREP);
+    var chave = 'bancada_off:' + (S.pessoa || S.nivel) + '|' + (S.casa || '') + '|preparos';
+    return fetch(WORKER + '/api/preparos', { headers: { 'X-Token': S.token }, cache: 'no-store' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) { var e = new Error(d.erro || 'Erro ' + r.status); e.status = r.status; throw e; }
+          try { var t = JSON.stringify(d); if (t.length < 400000) ls(chave, t); } catch (e2) {}
+          PREP = d; return d;
+        });
+      }, function () {
+        var c = null; try { c = JSON.parse(ls(chave) || 'null'); } catch (e) {}
+        if (c) { PREP = c; return c; }
+        var e = new Error('Sem internet agora.'); e.status = 0; throw e;
+      });
+  }
+  // Preparos que entram nesta ficha, na casa escolhida (ou na 1ª casa da ficha).
+  function preparosDaFicha(r, prep) {
+    if (!prep || !prep.casas) return '';
+    var casas = Object.keys(prep.casas);
+    var alvo = casaPrep(casaAtual());
+    var ordem = alvo && casas.indexOf(alvo) >= 0 ? [alvo] : r.cs.map(casaPrep).filter(function (c) { return casas.indexOf(c) >= 0; });
+    for (var i = 0; i < ordem.length; i++) {
+      var ps = (prep.casas[ordem[i]].preparos || []).map(function (p) {
+        var it = (p.itens || []).filter(function (x) { return x.slug_ficha === r.s; })[0];
+        return it ? { p: p, it: it } : null;
+      }).filter(Boolean);
+      if (ps.length) {
+        return '<div class="blk"><h2>Preparos desta ficha · ' + esc(nomeCasa(ordem[i])) + '</h2>' + ps.map(function (x) {
+          return '<a class="linha" href="#/preparo/' + encodeURIComponent(ordem[i]) + '/' + encodeURIComponent(x.p.chave) + '"><span class="pr-ic">' + ic('preparo', 18) + '</span><span class="t">' + esc(x.p.nome) + '<small>' + num(x.it.ml_un, 1) + ' ml por drink</small></span><span class="v">' + ic('seta', 18) + '</span></a>';
+        }).join('') + '</div>';
+      }
+    }
+    return '';
+  }
+  function chipsCasaPrep(prep, atual) {
+    var ks = Object.keys(prep.casas || {});
+    if (ks.length < 2) return '';
+    return '<div class="chips">' + ks.map(function (k) { return '<button class="chip" data-pc="' + esc(k) + '" aria-pressed="' + (k === atual) + '">' + esc(prep.casas[k].label || nomeCasa(k)) + '</button>'; }).join('') + '</div>';
+  }
+  function casaPrepAtual(prep) {
+    var ks = Object.keys(prep.casas || {});
+    var c = casaPrep(casaAtual());
+    return ks.indexOf(c) >= 0 ? c : ks[0];
+  }
+  function telaPreparos() {
+    carregando('preparos');
+    carregaPreparos().then(function (d) {
+      var k = casaPrepAtual(d);
+      if (!k) { moldura('preparos', seg('preparos') + '<p class="vazio">Sem preparos publicados para esta casa.</p>'); return; }
+      var cs = d.casas[k], ps = (cs.preparos || []).slice().sort(function (a, b) { return (b.ml_semana || 0) - (a.ml_semana || 0); });
+      var cob = cs.cobertura || {};
+      var c = moldura('preparos', seg('preparos') + chipsCasaPrep(d, k) +
+        '<div class="cab"><p>Quanto de cada preparo a casa usa por semana, pelas vendas de ' + esc(d.mes_ref || '') + ' e pelas fichas.' + (cob.pct_coberto != null ? ' As fichas cobrem ' + num(cob.pct_coberto, 0) + '% do que foi vendido.' : '') + '</p></div>' +
+        (ps.length ? '<div class="blk">' + ps.map(function (p) {
+          return '<a class="linha" href="#/preparo/' + encodeURIComponent(k) + '/' + encodeURIComponent(p.chave) + '"><span class="pr-ic">' + ic('preparo', 18) + '</span><span class="t">' + esc(p.nome) + '<small>' + (p.itens || []).length + ((p.itens || []).length === 1 ? ' drink usa' : ' drinks usam') + '</small></span><span class="v">' + num(p.ml_semana, 0) + ' ml<small>por semana</small></span></a>';
+        }).join('') + '</div>' : '<p class="vazio">Nenhum preparo nas fichas desta casa.</p>') +
+        (d.gerado_em ? '<p class="nota">Atualizado em ' + esc(String(d.gerado_em).slice(0, 10).split('-').reverse().join('/')) + '.</p>' : ''));
+      c.querySelectorAll('[data-pc]').forEach(function (b) { b.onclick = function () { escolheCasa(casaIdx(b.dataset.pc)); telaPreparos(); }; });
+    }, function (e) { moldura('preparos', seg('preparos') + '<div class="blk"><p>' + esc(e.status === 0 ? 'Sem internet e sem cópia dos preparos neste aparelho.' : e.message) + '</p></div>'); });
+  }
+  function telaPreparo(casa, chave) {
+    carregando('preparo');
+    Promise.all([carregaPreparos(), carregaReceitas()]).then(function (x) {
+      var d = x[0], fichas = x[1];
+      var cs = (d.casas || {})[casa];
+      var p = cs && (cs.preparos || []).filter(function (y) { return y.chave === chave; })[0];
+      if (!p) { moldura('preparo', '<a class="fd-volta" href="#/preparos">' + ic('voltar', 18) + 'Preparos</a><p class="vazio">Não achei este preparo.</p>'); return; }
+      var bySlug = {}; fichas.forEach(function (f) { if (!bySlug[f.s] || f.cs.indexOf(casaIdx(casa)) >= 0) bySlug[f.s] = f; });
+      var itens = (p.itens || []).slice().sort(function (a, b) { return (b.qtde_mes || 0) - (a.qtde_mes || 0); });
+      moldura('preparo', '<a class="fd-volta" href="#/preparos">' + ic('voltar', 18) + 'Preparos</a>' +
+        '<div><h1 class="fd-nome">' + esc(p.nome) + '</h1><div class="fd-tags"><span class="pill ok">' + esc(cs.label || nomeCasa(casa)) + '</span></div></div>' +
+        '<div class="pr-num">' +
+          '<div><small>Por semana</small><b>' + num(p.ml_semana, 0) + '<span>ml</span></b></div>' +
+          '<div><small>Por mês</small><b>' + num(p.ml_mes, 0) + '<span>ml</span></b></div>' +
+          (p.rodadas_semana ? '<div><small>Produções por semana</small><b>' + num(p.rodadas_semana) + '</b></div>' : '') +
+          (p.ml_por_rodada ? '<div><small>Cada produção</small><b>' + num(p.ml_por_rodada, 0) + '<span>ml</span></b></div>' : '') +
+          (p.kg_fruta_semana ? '<div><small>Fruta por semana' + (p.kg_estimado ? ', estimada' : '') + '</small><b>' + num(p.kg_fruta_semana, 1) + '<span>kg</span></b></div>' : '') +
+        '</div>' +
+        '<div class="blk"><h2>Drinks que usam</h2>' + (itens.length ? itens.map(function (it) {
+          var f = bySlug[it.slug_ficha];
+          var corpo = '<span class="t">' + esc(f ? f.n : it.produto) + '<small>' + num(it.ml_un, 1) + ' ml por drink · ' + num(it.qtde_mes) + ' vendidos no mês</small></span>';
+          return f ? '<a class="linha" href="#/ficha/' + esc(f.id) + '">' + corpo + '<span class="v">' + ic('seta', 18) + '</span></a>' : '<div class="linha">' + corpo + '</div>';
+        }).join('') : '<p class="vazio">Nenhum drink vendido com este preparo.</p>') + '</div>' +
+        '<p class="nota">Conta feita com as vendas de ' + esc(d.mes_ref || '') + ' e o ml de cada ficha. Não é medição da produção.</p>');
+    }, function (e) { moldura('preparo', '<a class="fd-volta" href="#/preparos">' + ic('voltar', 18) + 'Preparos</a><div class="blk"><p>' + esc(e.status === 0 ? 'Sem internet e sem cópia dos preparos neste aparelho.' : e.message) + '</p></div>'); });
+  }
+  function escolheCasa(c) {
+    if (PERFIL.casa_fixa) return;
+    casaEscolhida = c || '';
+    ls('bancada_casa', casaEscolhida || null);
+    filtro.casa = casaEscolhida;
+    desenhaTopo();
+  }
+
+  // ---------------------------------------------------------------- em breve
+  // As abas das próximas etapas do PLANO_BANCADA_IZ.md. Cada uma diz o que vem
+  // e aponta para o que já existe hoje no portal.
+  var BREVE = {
+    ideias: { t: 'Ideias', i: 'ideia', e: 'B2', d: 'A galeria das suas ideias, cada uma numa fase:', l: ['Faísca: só o nome, sem atrito', 'Bancada: em teste, com diário de versões e fotos', 'Assinatura: aprovada pela coordenação', 'Cardápio: entrou numa versão da carta'], h: 'sessao-criativa.html', b: 'Abrir a Sessão Criativa' },
+    chat: { t: 'Chat de criação', i: 'chat', e: 'B3', d: 'Você dita, escreve ou fotografa a ideia e o chat devolve uma proposta:', l: ['o clássico de base', 'o CMV estimado, calculado no servidor', 'o copo do catálogo', 'o que falta nos insumos e nos preparos'], h: 'app.html#/chat', b: 'Abrir o chat do app da operação' },
+    carta: { t: 'Carta', i: 'carta', e: 'B4', d: 'A carta da casa vista pelo Cérebro do Cardápio:', l: ['estrelas, cavalos de batalha, enigmas e peso morto', 'o que falta de raiz, perfil e destilado', 'as ideias em Assinatura que cobrem uma lacuna', 'comparar com a versão vigente'], h: 'cerebro-cardapio.html', b: 'Abrir o Cérebro do Cardápio' },
+    acervo: { t: 'Acervo', i: 'acervo', e: 'B5', d: 'Referência para criar:', l: ['a Constelação de Sabores', 'a bússola de leitura dos livros de criação', 'catálogo de copos, competições e fotos de captação'], h: 'constelacao.html', b: 'Abrir a Constelação de Sabores' }
+  };
+  function telaBreve(qual) {
+    var b = BREVE[qual];
+    moldura(qual, '<div class="cab"><h1>' + esc(b.t) + '</h1></div>' +
+      '<div class="blk breve"><span class="bv-ic">' + ic(b.i, 26) + '</span><span class="pill atencao">Em breve</span>' +
+      '<p>' + esc(b.d) + '</p><ul>' + b.l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<a class="btn sec" href="' + esc(b.h) + '">' + esc(b.b) + '</a></div>' +
+      '<p class="nota" style="text-align:center">Enquanto isso, as Fichas já abrem aqui.</p>');
+  }
+
+  // ---------------------------------------------------------------- rota
+  function rota() {
+    var partes = location.hash.replace(/^#\/?/, '').split('/');
+    window.scrollTo(0, 0);
+    if (partes[0] === 'ficha') return telaFicha(decodeURIComponent(partes[1] || ''));
+    if (partes[0] === 'preparos') return telaPreparos();
+    if (partes[0] === 'preparo') return telaPreparo(decodeURIComponent(partes[1] || ''), decodeURIComponent(partes[2] || ''));
+    if (BREVE[partes[0]]) return telaBreve(partes[0]);
+    // B1: as Fichas são a única aba pronta, então abrem primeiro. Na B3 o
+    // Chat passa a ser a porta de entrada (PLANO_BANCADA_IZ.md).
+    return telaFichas();
+  }
+
+  // Foto da ficha em tela cheia: fecha com toque, Esc ou o voltar do celular.
+  (function () {
+    var visor = null;
+    function aberto() { return !!(visor && visor.classList.contains('aberto')); }
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('.fd-hero img');
+      if (!img) return;
+      if (!visor) {
+        visor = document.createElement('div');
+        visor.className = 'fd-visor';
+        visor.setAttribute('role', 'dialog');
+        visor.setAttribute('aria-modal', 'true');
+        visor.innerHTML = '<img alt="">';
+        visor.addEventListener('click', function () { if (aberto()) history.back(); });
+        document.body.appendChild(visor);
+      }
+      visor.querySelector('img').src = img.src;
+      visor.querySelector('img').alt = img.alt || 'Foto do drink';
+      visor.classList.add('aberto');
+      history.pushState({ fdFoto: 1 }, '');
+    });
+    window.addEventListener('popstate', function () { if (aberto()) visor.classList.remove('aberto'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aberto()) history.back(); });
+  })();
+
+  // Service worker próprio (bancada-sw.js, scope bancada.html): rede primeiro,
+  // cópia só sem internet. Só no site publicado.
+  if ('serviceWorker' in navigator && /github\.io$|grupoiz\.art\.br$/.test(location.hostname)) {
+    navigator.serviceWorker.register('bancada-sw.js', { scope: 'bancada.html' }).catch(function () {});
+  }
+
+  carregaPerfil().then(function (p) {
+    if (NIVEIS_BANCADA.indexOf(p.nivel) < 0) { telaRecusa(); return; }
+    PERFIL = p;
+    desenhaTopo();
+    window.addEventListener('hashchange', rota);
+    rota();
+  }, function () {
+    // 401: o token venceu ou foi revogado. Pede a senha de novo; o login
+    // novo grava a sessão por cima da velha.
+    telaLogin('Sua sessão venceu. Entre de novo.');
+  });
+})();
+</script>
+</body>
+</html>

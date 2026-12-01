@@ -502,7 +502,7 @@ body.digitando .chat-campo{bottom:0}
   'use strict';
   var WORKER = 'https://contagem-bares.rodrigopcviana.workers.dev';
   var REGISTRO = 'https://registro-bares.rodrigopcviana.workers.dev';
-  var VERSAO = '2026-11-27r';
+  var VERSAO = '2026-12-01a';
   var FILA = 'app_iz_fila';
 
   // ---------------------------------------------------------------- ícones
@@ -541,7 +541,8 @@ body.digitando .chat-campo{bottom:0}
     computador: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     baixar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
-    sair: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'
+    sair: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+    bancada: '<path d="M9 3h6M10 3v5l-4 9a2.5 2.5 0 0 0 2.3 3.5h7.4A2.5 2.5 0 0 0 18 17l-4-9V3"/><path d="M7.5 14h9"/>'
   };
   function ic(n, t) { t = t || 22; return '<svg width="' + t + '" height="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
 
@@ -1779,6 +1780,7 @@ body.digitando .chat-campo{bottom:0}
   // id mais novo. Mais > Novidades do app reabre a lista inteira.
   // Nunca valor em reais nem telefone aqui.
   var NOVIDADES = [
+    { id: '2026-12-01a', i: 'bancada', tela: 'bancada', t: 'Bancada de criação', x: 'Em Mais, a Bancada abre o app de criação de coquetéis: por enquanto as fichas com os preparos de cada drink. Ideias, chat de criação, carta e acervo chegam nas próximas versões.' },
     { id: '2026-11-27r', i: 'computador', t: 'Trocar para o computador', x: 'O ícone de computador no alto da tela abre o portal completo, com o mesmo acesso. No portal, o ícone de celular volta para cá.' },
     { id: '2026-11-27q', i: 'cal', t: 'Escala no topo', x: 'O calendário no alto da tela abre a Escala dos próximos 7 dias: a sua, com turno, horário e com quem você trabalha, e a da equipe inteira.' },
     { id: '2026-11-27n', i: 'estrela', t: 'Novo nome: Site mobile Grupo IZ', x: 'O app novo deixou de ser piloto: agora é o Site mobile do Grupo IZ, a versão do site feita para o celular.' },
@@ -1797,9 +1799,10 @@ body.digitando .chat-campo{bottom:0}
   // Visto por pessoa, não por aparelho: o celular do bar é dividido (27/11/2026).
   function novVisto() { return 'app_iz_novidades_visto:' + ((PERFIL && (PERFIL.pessoa || PERFIL.nivel)) || (S && (S.pessoa || S.nivel)) || 'anon'); }
   var TELAS_APP = ['chat', 'fichas', 'performance', 'eventos', 'controle', 'turno', 'mais', 'conteudo'];
+  function podeBancada() { return !!PERFIL && (PERFIL.nivel === 'chefe' || PERFIL.nivel === 'coord'); }
   function novidadesDoNivel() {
     // Hoje todos os níveis do app têm Ranking e Fichas; 'tela' fica para quando não tiverem.
-    return NOVIDADES.filter(function (n) { return !n.tela || TELAS_APP.indexOf(n.tela) >= 0; });
+    return NOVIDADES.filter(function (n) { return !n.tela || (n.tela === 'bancada' ? podeBancada() : TELAS_APP.indexOf(n.tela) >= 0); });
   }
   function abreNovidades(todas) {
     if (document.getElementById('nov-fundo')) return;
@@ -1999,6 +2002,8 @@ body.digitando .chat-campo{bottom:0}
     if (temEscala()) noApp.push(tile('#/escala', 'Minha escala', 'relogio'));
     noApp.push(tile('#/controle', 'Controle', 'copo'), tile('#/performance', 'Ranking', 'ranking'), tile('#/fichas', 'Fichas técnicas', 'fichas'), tile('#/turno', 'Turno', 'turno'));
     if (PERFIL.nivel === 'coord') noApp.push(tile('#/coord', 'Perguntas da equipe', 'chat', seloCoord()));
+    // Bancada IZ (01/12/2026, PLANO_BANCADA_IZ.md): o app de criação, só para chefe e coord.
+    if (podeBancada()) noApp.push(tile('bancada.html', 'Bancada de criação', 'bancada'));
     if (PERFIL.dono) noApp.push(tile('#/uso', 'Uso do app', 'relogio'), tile('#/correcoes', 'Avisos de erro', 'alerta', PERFIL.correcoes_pendentes ? '<span class="selo">' + PERFIL.correcoes_pendentes + '</span>' : ''), tile('acessos.html', 'Acessos', 'conta'));
     var ICP = { 'contagem.html': 'caixa', 'contagem-copos.html': 'copo', 'estoque.html': 'caixa', 'transferencias.html': 'trocar', 'registro.html': 'camera', 'eventos.html': 'cal', 'treinamentos.html': 'livro', 'regimento.html': 'regra', 'index.html': 'portal', 'cocktails.html': 'fichas' };
     var html = '<div class="blk perfil"><span class="av">' + esc(nomeP.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nomeP) + '</b><small>' + esc(niveis[PERFIL.nivel] || PERFIL.nivel) + (PERFIL.casa_nome ? ' · ' + esc(PERFIL.casa_nome) : '') + '</small></span></div>' +
