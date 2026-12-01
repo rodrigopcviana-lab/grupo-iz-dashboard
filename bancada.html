@@ -130,6 +130,10 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
 .livro b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2}
 .livro small{display:block;color:var(--tx3);font-size:12.5px;margin-top:2px}
 .livro p{margin:10px 0 2px;font-size:14px;color:var(--tx2);line-height:1.5}
+.arqs{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
+.cofre{border:0;font-family:inherit;cursor:pointer;justify-content:center}
+.cofre:disabled{opacity:.7}
+.cofre[data-guardado]::after{content:'no aparelho';margin-left:6px;font-size:11.5px;font-weight:600;opacity:.75}
 /* barra de baixo: 5 abas, a bola do Chat sobe no meio */
 .barra-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--sup);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
 @supports (backdrop-filter:blur(1px)){.barra-nav{background:color-mix(in srgb,var(--sup) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
@@ -199,7 +203,7 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
 (function () {
   'use strict';
   var WORKER = 'https://contagem-bares.rodrigopcviana.workers.dev';
-  var VERSAO = '2026-12-01b4';
+  var VERSAO = '2026-12-01b7';
   // Quem entra (decisão do Rodrigo, 01/12/2026): chefe e coord, a régua da
   // Sessão Criativa. Gerente entra porque o token dele é coord. Abrir para
   // bartender depois é acrescentar o nível aqui (e na rota /api/bancada da B2).
@@ -622,18 +626,126 @@ main{flex:1;min-width:0;padding:0 16px calc(110px + env(safe-area-inset-bottom))
   function carregaLivros() {
     return fetch('acervo_livros.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (l) { ls('bancada_livros', JSON.stringify(l)); return l; })
-      .catch(function () { try { return JSON.parse(ls('bancada_livros') || '[]'); } catch (e) { return []; } });
+      .catch(function () { try { return JSON.parse(ls('bancada_livros') || '[]'); } catch (e) { return []; } })
+      .then(function (l) {
+        // {dono, livros} desde 01/12/2026; a cópia antiga no aparelho é só a lista.
+        if (Array.isArray(l)) return { dono: '', livros: l };
+        return { dono: (l && l.dono) || '', livros: (l && l.livros) || [] };
+      });
   }
+  function cofreToken() { return S && S.token; }
+  // Cofre dos livros (01/12/2026, PLANO_BANCADA_IZ.md): o arquivo completo de
+  // cada livro, só para o dono. A primeira abertura baixa do Worker
+  // (/api/acervo/livro/, bucket R2 privado) e guarda no aparelho (IndexedDB,
+  // que nenhum service worker apaga); depois abre sem internet.
+  var COFRE_LOJA = 'livros';
+  function cofreDb() {
+    return new Promise(function (ok, erro) {
+      if (!window.indexedDB) { erro(new Error('Este navegador não guarda livros.')); return; }
+      var r = indexedDB.open('iz-acervo-livros', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(COFRE_LOJA); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { erro(r.error); };
+      r.onblocked = function () { erro(new Error('Feche as outras abas da Bancada e tente de novo.')); };
+    });
+  }
+  function cofrePede(modo, fn) {
+    return cofreDb().then(function (db) {
+      return new Promise(function (ok, erro) {
+        var t = db.transaction(COFRE_LOJA, modo), q = fn(t.objectStore(COFRE_LOJA));
+        t.oncomplete = function () { ok(q ? q.result : undefined); };
+        t.onerror = t.onabort = function () { erro(t.error); };
+      });
+    });
+  }
+  function cofreChaves() { return cofrePede('readonly', function (s) { return s.getAllKeys(); }).then(function (k) { return k || []; }, function () { return []; }); }
+  function cofreLe(k) { return cofrePede('readonly', function (s) { return s.get(k); }).catch(function () { return null; }); }
+  function cofreBaixa(k) {
+    return fetch(WORKER + '/api/acervo/livro/' + encodeURIComponent(k), { headers: { 'X-Token': cofreToken() || '' }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.ok) return r.blob();
+        throw new Error(r.status === 401 || r.status === 403 ? 'Só o dono abre. Entre de novo com a sua senha.'
+          : r.status === 404 ? 'Este livro ainda não subiu para o cofre.' : 'Não deu para baixar agora (' + r.status + ').');
+      }, function () { throw new Error('Sem internet e o livro ainda não está neste aparelho.'); })
+      .then(function (b) {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+        return cofrePede('readwrite', function (s) { s.put(b, k); return null; }).then(function () { return b; }, function () { return b; });
+      });
+  }
+  function cofreLivro(k) { return cofreLe(k).then(function (b) { return b || cofreBaixa(k); }); }
+  function cofreRotulo(btn, txt) { var s = btn.querySelector('span'); if (s) s.textContent = txt; }
+  function cofreMarca() {
+    cofreChaves().then(function (ks) {
+      var bs = document.querySelectorAll('[data-cofre]'), tem = 0;
+      Array.prototype.forEach.call(bs, function (b) {
+        if (ks.indexOf(b.getAttribute('data-cofre')) >= 0) { b.setAttribute('data-guardado', '1'); tem++; }
+      });
+      var t = document.querySelector('[data-cofre-todos]');
+      if (t && !t.disabled) cofreRotulo(t, tem >= bs.length ? 'Os ' + bs.length + ' livros já estão neste aparelho'
+        : 'Guardar os ' + bs.length + ' livros neste aparelho' + (tem ? ' (' + tem + ' já estão)' : ''));
+    });
+  }
+  function cofreAbre(btn) {
+    var k = btn.getAttribute('data-cofre'), epub = /\.epub$/.test(k), orig = btn.getAttribute('data-rotulo');
+    // A janela abre no próprio toque: o iPhone bloqueia janela aberta depois do download.
+    var janela = epub ? null : window.open('', '_blank');
+    cofreRotulo(btn, 'Abrindo...'); btn.disabled = true;
+    cofreLivro(k).then(function (b) {
+      var u = URL.createObjectURL(b);
+      if (epub) { var a = document.createElement('a'); a.href = u; a.download = k; document.body.appendChild(a); a.click(); a.remove(); }
+      else if (janela) janela.location.href = u;
+      else location.href = u;
+      btn.disabled = false; cofreRotulo(btn, orig); cofreMarca();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 600000);
+    }).catch(function (e) {
+      if (janela) try { janela.close(); } catch (x) {}
+      btn.disabled = false; cofreRotulo(btn, (e && e.message) || 'Não deu para abrir.');
+    });
+  }
+  function cofreTodos(btn) {
+    var ks = Array.prototype.map.call(document.querySelectorAll('[data-cofre]'), function (b) { return b.getAttribute('data-cofre'); });
+    btn.disabled = true;
+    cofreChaves().then(function (tem) {
+      var falta = ks.filter(function (k) { return tem.indexOf(k) < 0; }), total = falta.length, feitos = 0;
+      function proximo() {
+        if (!falta.length) { btn.disabled = false; cofreMarca(); return; }
+        var k = falta.shift();
+        feitos++; cofreRotulo(btn, 'Guardando ' + feitos + ' de ' + total + '...');
+        cofreBaixa(k).then(function () { cofreMarca(); proximo(); }, function (e) {
+          btn.disabled = false; cofreRotulo(btn, ((e && e.message) || 'Parou no meio.') + ' Toque para continuar.');
+        });
+      }
+      proximo();
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('[data-cofre],[data-cofre-todos]');
+    if (!b || b.disabled) return;
+    ev.preventDefault();
+    if (b.hasAttribute('data-cofre-todos')) cofreTodos(b); else cofreAbre(b);
+  });
   function telaAcervo() {
     carregando('acervo');
-    carregaLivros().then(function (livros) {
+    carregaLivros().then(function (ac) {
+      var livros = ac.livros;
+      // Arquivo completo (cofre R2 privado): botão só para o dono.
+      var dono = !!(ac.dono && S && S.pessoa === ac.dono);
+      function arquivos(l) {
+        if (!dono || !l.f || !l.f.length) return '';
+        return '<div class="arqs">' + l.f.map(function (a) {
+          var rot = 'Abrir o livro · ' + a.i + ' · ' + a.x;
+          return '<button type="button" class="btn sec cofre" data-cofre="' + esc(a.k) + '" data-rotulo="' + esc(rot) + '"><span>' + esc(rot) + '</span></button>';
+        }).join('') + '</div>';
+      }
       moldura('acervo', '<div class="cab"><h1>Acervo</h1><p>Os livros de criação que a gente já tem no NotebookLM. O resumo é nosso, não é texto do livro.</p></div>' +
+        (dono ? '<p style="margin:0 0 10px"><button type="button" class="btn cofre" data-cofre-todos><span>Guardar os livros neste aparelho</span></button></p>' : '') +
         (livros.length ? '<div class="livros">' + livros.map(function (l) {
           return '<details class="livro"><summary>' + (l.s ? '<img src="capas/' + esc(l.s) + '.webp" alt="Capa de ' + esc(l.t) + '" loading="lazy" decoding="async">' : '<span class="capa-t" aria-hidden="true">' + esc(l.t) + '</span>') +
-            '<span><b>' + esc(l.t) + '</b><small>' + esc(l.a) + (l.ano ? ' · ' + esc(l.ano) : '') + '</small></span></summary><p>' + esc(l.r) + '</p></details>';
+            '<span><b>' + esc(l.t) + '</b><small>' + esc(l.a) + (l.ano ? ' · ' + esc(l.ano) : '') + '</small></span></summary><p>' + esc(l.r) + '</p>' + arquivos(l) + '</details>';
         }).join('') + '</div>' : '<p class="vazio">Os livros não carregaram. Abra de novo com internet.</p>') +
         '<div class="blk breve"><span class="pill atencao">Em breve</span><p>Também vão entrar aqui a Constelação de Sabores, a bússola de leitura (o trecho do livro certo para cada ideia), o catálogo de copos, as competições e as fotos de captação.</p>' +
         '<a class="btn sec" href="constelacao.html">Abrir a Constelação de Sabores</a></div>');
+      if (dono) cofreMarca();
     });
   }
   function telaBreve(qual) {
