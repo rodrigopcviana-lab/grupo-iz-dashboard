@@ -38,6 +38,27 @@ body[data-tela=chat] main{padding-bottom:110px}
 /* topo (27/11): linha fixa com casa e ícones; a saudação grande abre o chat e rola junto */
 .topo{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px 8px;margin:0 -16px}
 .topo-l1{display:flex;align-items:center;gap:8px;height:42px}
+/* Abas no topo (23/12/2026): telas abertas lado a lado, contador e + */
+.abas{display:flex;align-items:center;gap:6px;height:38px;margin-bottom:4px}
+.abas-lista{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.abas-lista::-webkit-scrollbar{display:none}
+.aba{flex:0 0 auto;display:flex;align-items:center;max-width:160px;height:34px;border-radius:10px;background:var(--sup);border:1px solid var(--linha);color:var(--tx3);font-size:13px;font-weight:500}
+.aba.on{background:var(--bg);color:var(--tx);border:1.5px solid var(--tx)}
+.aba-ir{display:flex;align-items:center;min-width:0;height:100%;padding:0 2px 0 11px}
+.aba-ir span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aba-x{width:30px;height:100%;display:flex;align-items:center;justify-content:center;color:var(--tx3)}
+.abas-n{flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border:1.5px solid var(--tx2);border-radius:8px;font-size:13px;font-weight:600;color:var(--tx);display:flex;align-items:center;justify-content:center}
+.abas-mais{flex:0 0 auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
+.folha.abas-folha{align-items:stretch;gap:0}
+.abas-folha h3{margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+.abas-folha h3 button{margin-left:auto;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--tx3)}
+.abas-folha .lin{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--linha);font-size:15px;color:var(--tx)}
+.abas-folha .lin.on{font-weight:600}
+.abas-folha .lin .ir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;height:50px}
+.abas-folha .lin .ir span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abas-folha .lin small{font-size:12px;font-weight:500;color:var(--tx3);margin-left:6px}
+.abas-folha .lin .x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--tx3)}
+.abas-folha .lin.nova{border-bottom:0;color:var(--tx2)}
 .topo-l1 .quem-l{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
 .ola{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.12;letter-spacing:-.01em;margin:6px 0 0}
 .ola small{display:block;font-family:var(--sans);font-size:13.5px;font-weight:500;letter-spacing:0;color:var(--tx3);margin-top:3px}
@@ -502,7 +523,7 @@ body.digitando .chat-campo{bottom:0}
   'use strict';
   var WORKER = 'https://contagem-bares.rodrigopcviana.workers.dev';
   var REGISTRO = 'https://registro-bares.rodrigopcviana.workers.dev';
-  var VERSAO = '2026-12-01a';
+  var VERSAO = '2026-12-23a';
   var FILA = 'app_iz_fila';
 
   // ---------------------------------------------------------------- ícones
@@ -865,7 +886,7 @@ body.digitando .chat-campo{bottom:0}
       casaHtml = '<label class="casa-chip"><select id="sel-casa" aria-label="Casa"><option value="">Todas as casas</option>' +
         PERFIL.casas.map(function (c) { return '<option value="' + c.slug + '"' + (c.slug === atual ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label>';
     }
-    document.getElementById('topo').innerHTML =
+    document.getElementById('topo').innerHTML = '<div class="abas" id="abas"></div>' +
       '<div class="topo-l1"><div class="quem-l">' + casaHtml + '<span class="pill atencao" id="pill-off" hidden></span></div>' +
       '<div class="ics"><button class="btn-ic" id="bt-busca" aria-label="Buscar" title="Buscar">' + ic('busca', 20) + '</button>' +
       '<button class="btn-ic" id="bt-qr" aria-label="Compartilhar o app (link e QR code)" title="Compartilhar">' + ic('qr', 20) + '</button>' +
@@ -875,6 +896,7 @@ body.digitando .chat-campo{bottom:0}
       '<a class="btn-ic" href="index.html" aria-label="Abrir a versão para computador" title="Versão para computador">' + ic('computador', 20) + '</a>' +
       '<a class="btn-ic" href="#/mais" aria-label="Conta e mais opções" title="Conta">' + ic('conta', 20) + '</a></div></div>';
     pintaOff();
+    pintaAbas();
     var sel = document.getElementById('sel-casa');
     if (sel) sel.addEventListener('change', function () { ls('app_iz_casa', sel.value || null); rota(); });
     document.getElementById('bt-busca').addEventListener('click', abreBusca);
@@ -1780,6 +1802,7 @@ body.digitando .chat-campo{bottom:0}
   // id mais novo. Mais > Novidades do app reabre a lista inteira.
   // Nunca valor em reais nem telefone aqui.
   var NOVIDADES = [
+    { id: '2026-12-23a', i: 'plus', t: 'Abas no topo', x: 'Abra várias telas ao mesmo tempo, como no navegador: o + no alto abre uma aba nova no Chat do dia, o número mostra todas as abas abertas e o X fecha. Ao voltar para uma aba, ela está onde você parou.' },
     { id: '2026-12-01a', i: 'bancada', tela: 'bancada', t: 'Bancada de criação', x: 'Em Mais, a Bancada abre o app de criação de coquetéis: por enquanto as fichas com os preparos de cada drink. Ideias, chat de criação, carta e acervo chegam nas próximas versões.' },
     { id: '2026-11-27r', i: 'computador', t: 'Trocar para o computador', x: 'O ícone de computador no alto da tela abre o portal completo, com o mesmo acesso. No portal, o ícone de celular volta para cá.' },
     { id: '2026-11-27q', i: 'cal', t: 'Escala no topo', x: 'O calendário no alto da tela abre a Escala dos próximos 7 dias: a sua, com turno, horário e com quem você trabalha, e a da equipe inteira.' },
@@ -2375,7 +2398,164 @@ body.digitando .chat-campo{bottom:0}
   }
 
   // ---------------------------------------------------------------- rota
+  // ---------------------------------------------------------------- abas
+  // Abas no topo (23/12/2026, pedido do Rodrigo a partir do print de outro
+  // app): várias telas abertas ao mesmo tempo, como no navegador, para trocar
+  // de função sem perder onde estava. Cada aba guarda o #hash e a rolagem; o
+  // + abre o Chat do dia (decisão dele). Ficam no aparelho (localStorage),
+  // então voltam ao reabrir. A tela é redesenhada ao voltar para a aba: texto
+  // digitado e não enviado não vai junto.
+  var ABAS_K = 'app_iz_abas', ABAS_MAX = 8, ABA_NOVA = '#/chat';
+  var ABAS = null, abaRola = null;
+  var ABA_NOMES = { chat: 'Chat do dia', fichas: 'Fichas', ficha: 'Ficha', performance: 'Ranking', eventos: 'Eventos', escala: 'Escala', mais: 'Mais', turno: 'Turno', controle: 'Controle', coord: 'Perguntas', uso: 'Uso do app', correcoes: 'Avisos de erro', conteudo: 'Conteúdo' };
+  var ABA_ICS = { chat: 'chat', fichas: 'fichas', ficha: 'fichas', performance: 'ranking', eventos: 'cal', escala: 'cal', mais: 'mais', turno: 'turno', controle: 'copo', coord: 'chat', uso: 'relogio', correcoes: 'alerta', conteudo: 'livro' };
+  function abaId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function hashAtual() { var h = location.hash; return h && h !== '#' && h !== '#/' ? h : ABA_NOVA; }
+  function telaDoHash(h) { return String(h || '').replace(/^#\/?/, '').split('/')[0] || 'chat'; }
+  function carregaAbas() {
+    var a = null;
+    try { a = JSON.parse(ls(ABAS_K) || 'null'); } catch (e) {}
+    if (!a || !Array.isArray(a.lista)) a = { lista: [] };
+    a.lista = a.lista.filter(function (x) { return x && x.id && typeof x.hash === 'string' && x.hash.charAt(0) === '#'; }).slice(0, ABAS_MAX);
+    if (!a.lista.length) a.lista = [{ id: abaId(), hash: hashAtual(), rola: 0 }];
+    if (!a.lista.some(function (x) { return x.id === a.atual; })) a.atual = a.lista[0].id;
+    ABAS = a;
+  }
+  function salvaAbas() { if (ABAS) ls(ABAS_K, JSON.stringify(ABAS)); }
+  function abaAtual() { return ABAS.lista.filter(function (x) { return x.id === ABAS.atual; })[0]; }
+  function nomeAba(a) { var t = telaDoHash(a.hash); return (t === 'ficha' && a.titulo) || ABA_NOMES[t] || 'Tela'; }
+  function guardaRolagem() { var a = ABAS && abaAtual(); if (a) a.rola = Math.round(window.scrollY || 0); }
+  function pintaAbas() {
+    var el = document.getElementById('abas');
+    if (!el || !ABAS) return;
+    var n = ABAS.lista.length;
+    el.innerHTML = '<div class="abas-lista" role="tablist" aria-label="Abas abertas">' + ABAS.lista.map(function (a) {
+      var on = a.id === ABAS.atual, nome = esc(nomeAba(a));
+      return '<div class="aba' + (on ? ' on' : '') + '"><button class="aba-ir" role="tab" aria-selected="' + on + '" data-aba="' + a.id + '"><span>' + nome + '</span></button>' +
+        '<button class="aba-x" data-fecha-aba="' + a.id + '" aria-label="Fechar a aba ' + nome + '">' + ic('x', 15) + '</button></div>';
+    }).join('') + '</div>' +
+      '<button class="abas-n" data-abas-lista aria-label="' + n + (n === 1 ? ' aba aberta' : ' abas abertas') + ', ver todas">' + n + '</button>' +
+      '<button class="abas-mais" data-aba-nova aria-label="Nova aba (Chat do dia)" title="Nova aba">' + ic('plus', 22) + '</button>';
+    // A aba aberta fica à vista na faixa (rola só a faixa, nunca a página).
+    var l = el.firstChild, on = l.querySelector('.aba.on');
+    if (on && (on.offsetLeft < l.scrollLeft || on.offsetLeft + on.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollLeft = on.offsetLeft - 8;
+  }
+  // Toda troca de tela passa aqui: a aba aberta segue o #hash (link, voltar
+  // do celular, toque na barra de baixo).
+  function abaSegue() {
+    if (!ABAS) return;
+    var a = abaAtual(), h = hashAtual();
+    if (a.hash !== h) { a.hash = h; delete a.titulo; }
+    salvaAbas();
+    pintaAbas();
+  }
+  function abaTitulo() {
+    var a = ABAS && abaAtual();
+    if (!a || telaDoHash(a.hash) !== 'ficha') return;
+    var id = a.id, hash = a.hash, t0 = Date.now();
+    (function tenta() {
+      var h = document.querySelector('#conteudo .fd-nome');
+      var b = abaAtual();
+      if (!b || b.id !== id || b.hash !== hash) return;
+      if (h && h.textContent.trim()) { b.titulo = h.textContent.trim().slice(0, 40); salvaAbas(); pintaAbas(); return; }
+      if (Date.now() - t0 < 4000) setTimeout(tenta, 200);
+    })();
+  }
+  // A tela pode chegar depois (dado da rede): espera a página crescer antes de rolar.
+  function restauraRolagem(y) {
+    var t0 = Date.now();
+    (function tenta() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max >= y - 4) { window.scrollTo(0, y); return; }
+      if (Date.now() - t0 < 2500) setTimeout(tenta, 120); else window.scrollTo(0, Math.max(0, max));
+    })();
+  }
+  function vaiParaAba(a) {
+    // O chat desce sozinho até a última mensagem: rolagem guardada não vale lá.
+    abaRola = telaDoHash(a.hash) === 'chat' ? null : a.rola || 0;
+    if (location.hash === a.hash) rota();
+    else location.replace(a.hash);  // replace: o voltar do celular fica dentro da aba
+  }
+  function trocaAba(id) {
+    var a = ABAS.lista.filter(function (x) { return x.id === id; })[0];
+    if (!a || id === ABAS.atual) return;
+    guardaRolagem();
+    ABAS.atual = id;
+    salvaAbas();
+    vaiParaAba(a);
+  }
+  function novaAba() {
+    if (ABAS.lista.length >= ABAS_MAX) { aviso('Até ' + ABAS_MAX + ' abas: feche uma para abrir outra.'); return; }
+    guardaRolagem();
+    var a = { id: abaId(), hash: ABA_NOVA, rola: 0 };
+    ABAS.lista.splice(ABAS.lista.indexOf(abaAtual()) + 1, 0, a);  // ao lado da aberta, como no navegador
+    ABAS.atual = a.id;
+    salvaAbas();
+    vaiParaAba(a);
+  }
+  function fechaAba(id) {
+    var i = -1;
+    ABAS.lista.forEach(function (x, k) { if (x.id === id) i = k; });
+    if (i < 0) return;
+    var eraAberta = id === ABAS.atual;
+    ABAS.lista.splice(i, 1);
+    if (!ABAS.lista.length) ABAS.lista.push({ id: abaId(), hash: ABA_NOVA, rola: 0 });
+    if (!eraAberta) { salvaAbas(); pintaAbas(); return; }
+    var a = ABAS.lista[i] || ABAS.lista[i - 1];
+    ABAS.atual = a.id;
+    salvaAbas();
+    vaiParaAba(a);
+  }
+  function abreListaAbas() {
+    var f = document.createElement('div');
+    f.className = 'folha-fundo';
+    function desenha() {
+      var n = ABAS.lista.length;
+      f.innerHTML = '<div class="folha abas-folha" role="dialog" aria-modal="true" aria-label="Abas abertas"><div class="pega" style="align-self:center"></div>' +
+        '<h3>' + n + (n === 1 ? ' aba aberta' : ' abas abertas') + (n > 1 ? '<button data-fecha-outras>Fechar as outras</button>' : '') + '</h3>' +
+        ABAS.lista.map(function (a) {
+          var on = a.id === ABAS.atual, nome = esc(nomeAba(a));
+          return '<div class="lin' + (on ? ' on' : '') + '"><button class="ir" data-ir="' + a.id + '">' + ic(ABA_ICS[telaDoHash(a.hash)] || 'mais', 20) + '<span>' + nome + '</span>' + (on ? '<small>aberta</small>' : '') + '</button>' +
+            '<button class="x" data-x="' + a.id + '" aria-label="Fechar a aba ' + nome + '">' + ic('x', 18) + '</button></div>';
+        }).join('') +
+        '<div class="lin nova"><button class="ir" data-nova>' + ic('plus', 20) + '<span>Nova aba</span></button></div></div>';
+    }
+    desenha();
+    document.body.appendChild(f);
+    function fecha() { f.remove(); document.removeEventListener('keydown', esc1); }
+    function esc1(e) { if (e.key === 'Escape') fecha(); }
+    document.addEventListener('keydown', esc1);
+    f.addEventListener('click', function (e) {
+      if (e.target === f) return fecha();
+      var b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.ir) { fecha(); trocaAba(b.dataset.ir); }
+      else if (b.dataset.x) { fechaAba(b.dataset.x); desenha(); }
+      else if (b.hasAttribute('data-nova')) { fecha(); novaAba(); }
+      else if (b.hasAttribute('data-fecha-outras')) { ABAS.lista = [abaAtual()]; salvaAbas(); pintaAbas(); desenha(); }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#abas button');
+    if (!b || !ABAS) return;
+    if (b.dataset.aba) trocaAba(b.dataset.aba);
+    else if (b.dataset.fechaAba) fechaAba(b.dataset.fechaAba);
+    else if (b.hasAttribute('data-aba-nova')) novaAba();
+    else if (b.hasAttribute('data-abas-lista')) abreListaAbas();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && ABAS) { guardaRolagem(); salvaAbas(); } });
+
   function rota() {
+    abaSegue();
+    var y = abaRola;
+    abaRola = null;
+    var r = rotaTela();
+    if (y) restauraRolagem(y);
+    abaTitulo();
+    return r;
+  }
+
+  function rotaTela() {
     var h = location.hash.replace(/^#\/?/, '');
     var partes = h.split('/');
     window.scrollTo(0, 0);
@@ -2440,6 +2620,14 @@ body.digitando .chat-campo{bottom:0}
   api('').then(function (p) {
     PERFIL = p;
     if (!p.casa_fixa && ls('app_iz_casa') && !p.casas.some(function (c) { return c.slug === ls('app_iz_casa'); })) ls('app_iz_casa', null);
+    // Abriu sem endereço (ícone da tela inicial): volta para a aba de antes.
+    carregaAbas();
+    var hashAntes = location.hash;
+    if (!hashAntes || hashAntes === '#' || hashAntes === '#/') {
+      var a0 = abaAtual();
+      if (a0.hash !== ABA_NOVA) { try { history.replaceState(history.state, '', location.pathname + location.search + a0.hash); } catch (e) {} }
+      if (telaDoHash(a0.hash) !== 'chat') abaRola = a0.rola || null;
+    }
     desenhaTopo();
     // Troca de tela é momento seguro para entrar a versão nova.
     window.addEventListener('hashchange', function () { if (versaoPronta && tentaAtualizar(true)) return; rota(); });
